@@ -1,0 +1,42 @@
+{
+  "name": "agent-diff-guard",
+  "version": "1.0.0",
+  "description": "Zero-dependency, zero-egress Chainguard Check, CLI, and read-only stdio MCP server that catches silent AI coding-agent PR diff regressions.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://ngrey9.github.io/agent-diff-guard/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NGrey9/agent-diff-guard.git"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "bin": {
+    "agent-diff-guard": "./src/cli.mjs",
+    "agent-diff-guard-mcp": "./src/mcp-server.mjs"
+  },
+  "scripts": {
+    "build": "node scripts/build-bundles.mjs",
+    "guard": "node src/cli.mjs",
+    "mcp": "node src/mcp-server.mjs",
+    "test": "node --test tests/*.test.mjs demo-app/*.test.mjs",
+    "test:demo": "node --test demo-app/*.test.mjs"
+  },
+  "keywords": [
+    "chainguard-checks",
+    "ai-agent-security",
+    "pull-request",
+    "diff-guard",
+    "mcp-server",
+    "supply-chain",
+    "trojan-source",
+    "zero-egress"
+  ],
+  "dependencies": {},
+  "devDependencies": {}
+}

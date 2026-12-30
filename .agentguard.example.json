@@ -1,0 +1,17 @@
+{
+  "maxAnnotations": 50,
+  "maxFilesWarning": 25,
+  "failOn": "error",
+  "protectedZones": [
+    "CODEOWNERS",
+    ".github/CODEOWNERS",
+    "SECURITY.md",
+    ".chainguard/",
+    ".github/workflows/"
+  ],
+  "sensitivePathPatterns": [
+    "(^|/)(auth|rbac|acl|permission|middleware|security|session|jwt|oauth|billing|payment|crypto)[^/]*\\.(js|mjs|cjs|ts|tsx|py|go|rs|java|rb)$"
+  ],
+  "disabledRules": [],
+  "knownGoodPackages": []
+}

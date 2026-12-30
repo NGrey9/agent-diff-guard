@@ -1,0 +1,19 @@
+# agent-diff-guard: Zero-egress AI coding-agent PR diff guard for Chainguard Checks.
+# Runs offline in a fresh microVM with zero external dependencies and zero network access.
+# Copy the entire `.chainguard/` directory into any repository using directory layout.
+# For repositories with a single `.chainguard/ci.yaml`, see README.md for the 2-line setup.
+version: 1
+
+environment:
+  packages: [bash, git, nodejs-22]
+
+checks:
+  guard:
+    description: >-
+      Inspect pull request diffs against 5 AI-agent invariants: assertion/test erosion,
+      lockfile drift & slopsquatting/lifecycle hooks, protected-zone & CI/security regressions,
+      Trojan-Source/hidden Unicode prompt smuggling, and deterministic JSON auto-remediation.
+    docs: agent-diff-guard.md
+    trigger: [presubmit]
+    timeout: 5m
+    cmd: node .chainguard/scripts/agent-diff-guard.mjs

@@ -1,0 +1,56 @@
+# firedrill-ci-guard: Zero-egress demo-app verification & static CSP/accessibility gate.
+# Built for the Checkmate optional Firedrill Side Track: verifies deterministic checkout math,
+# edge-case input recovery, and Strict-CSP hygiene whenever `demo-app/**` changes.
+version: 1
+
+environment:
+  packages: [bash, git, nodejs-22]
+
+checks:
+  demo-app-verify:
+    description: >-
+      Run demo-app checkout/discount unit tests and static Strict-CSP & accessibility checks
+      backing the Firedrill AI-user test scenarios.
+    docs: firedrill-ci-guard.md
+    trigger: [presubmit, postsubmit]
+    when:
+      changed: ["demo-app/**"]
+    timeout: 5m
+    shell: bash
+    script: |
+      set -o pipefail
+      if [ ! -d demo-app ]; then
+        echo "::sandbox-summary::"
+        echo "### firedrill-ci-guard: Skipped (no demo-app/ directory in this repository)"
+        echo "::end-sandbox-summary::"
+        exit 0
+      fi
+      rc=0
+      node --test demo-app/*.test.mjs > /var/tmp/firedrill-test.log 2>&1 || rc=$?
+      cat /var/tmp/firedrill-test.log
+      csp_rc=0
+      node -e '
+        const fs = require("node:fs");
+        const html = fs.readFileSync("demo-app/index.html", "utf8");
+        const checks = [
+          ["strict-csp-meta", /http-equiv="Content-Security-Policy"/i.test(html)],
+          ["no-unsafe-inline", !/unsafe-inline|unsafe-eval/i.test(html)],
+          ["no-external-cdn", !/https?:\/\/[^\s"'\'']+\.(?:js|css)/i.test(html)],
+          ["accessible-labels", /<label\s+for=/i.test(html) && /aria-live=/i.test(html)]
+        ];
+        const failed = checks.filter(([, ok]) => !ok);
+        for (const [name] of failed) {
+          console.log(`::error file=demo-app/index.html,line=1,title=FIREDRILL-${name}::Demo app failed static guard: ${name}`);
+        }
+        process.exit(failed.length ? 1 : 0);
+      ' || csp_rc=$?
+      echo "::sandbox-summary::"
+      if [ "$rc" -eq 0 ] && [ "$csp_rc" -eq 0 ]; then
+        echo "### firedrill-ci-guard: PASS"
+        echo "- Checkout & discount invariants: PASS"
+        echo "- Strict-CSP & accessibility static gate: PASS"
+      else
+        echo "### firedrill-ci-guard: FAIL (tests=$rc, static-gate=$csp_rc)"
+      fi
+      echo "::end-sandbox-summary::"
+      [ "$rc" -eq 0 ] && [ "$csp_rc" -eq 0 ]

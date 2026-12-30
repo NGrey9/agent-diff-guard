@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Checkmate Store — Demo Checkout (Firedrill Side Track)</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101828'/%3E%3Cpath d='M16 5l9 4v7c0 5.5-3.8 9.8-9 11-5.2-1.2-9-5.5-9-11V9l9-4z' fill='%2334d399'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <p class="eyebrow">agent-diff-guard · Firedrill Demo App</p>
+        <h1>Checkmate Store Checkout</h1>
+        <p class="sub">
+          Transparent subtotal, discount, shipping ($50+ free), and 8% tax before checkout.
+          Test data only — no real payments.
+        </p>
+      </header>
+
+      <section class="grid" aria-label="Checkout calculator">
+        <div class="card">
+          <h2>1. Select Items</h2>
+          <div id="catalog-list" class="catalog"></div>
+
+          <div class="coupon-box">
+            <label for="coupon-input">Promo Code (SAVE20, FLAT15, FREESHIP)</label>
+            <div class="coupon-row">
+              <input id="coupon-input" type="text" placeholder="Enter coupon code" autocomplete="off" />
+              <button id="apply-coupon" type="button">Apply</button>
+            </div>
+            <p id="coupon-feedback" class="feedback" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <aside class="card summary-card" aria-label="Order summary">
+          <h2>2. Total Before Paying</h2>
+          <dl class="totals">
+            <div><dt>Subtotal</dt><dd id="sum-subtotal">$0.00</dd></div>
+            <div><dt>Discount</dt><dd id="sum-discount">-$0.00</dd></div>
+            <div><dt>Shipping</dt><dd id="sum-shipping">$0.00</dd></div>
+            <div><dt>Estimated Tax (8%)</dt><dd id="sum-tax">$0.00</dd></div>
+            <div class="grand"><dt>Total Due</dt><dd id="sum-total">$0.00</dd></div>
+          </dl>
+          <button id="checkout-btn" class="primary" type="button">Place Test Order</button>
+          <p id="order-status" class="feedback" aria-live="polite"></p>
+        </aside>
+      </section>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

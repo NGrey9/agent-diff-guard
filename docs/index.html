@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>agent-diff-guard — Offline Chainguard Checks PR-Diff Simulator</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Cpath d='M16 4l10 4.5v7.2c0 6.1-4.2 10.9-10 12.3-5.8-1.4-10-6.2-10-12.3V8.5L16 4z' fill='%2338bdf8'/%3E%3Cpath d='M12.2 16.4l2.7 2.7 5.5-6.1' fill='none' stroke='%230b1220' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">ADG</div>
+          <div>
+            <h1>agent-diff-guard</h1>
+            <p class="tagline">
+              Zero-egress Chainguard Check &amp; MCP Auto-Remediation Simulator for AI Coding-Agent PRs
+            </p>
+          </div>
+        </div>
+        <div class="badges" aria-label="Security properties">
+          <span class="pill pill-ok">Zero Network Egress</span>
+          <span class="pill pill-info">Zero Dependencies</span>
+          <span class="pill pill-info">Strict CSP</span>
+          <span class="pill pill-info">&le; 50 Annotations Cap</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="invariant-strip" aria-label="5 Novel AI-Agent PR Invariants">
+        <article class="inv-card">
+          <span class="inv-num">01</span>
+          <h2>Assertion Erosion</h2>
+          <p>Detects deleted tests, net assertion drops, <code>toEqual</code>&rarr;<code>toBeTruthy</code>, skips &amp; empty <code>catch{}</code>.</p>
+        </article>
+        <article class="inv-card">
+          <span class="inv-num">02</span>
+          <h2>Supply-Chain Guard</h2>
+          <p>Catches lockfile drift, <code>postinstall</code> hooks, <code>*</code> ranges, slopsquatting typos &amp; unpinned Actions.</p>
+        </article>
+        <article class="inv-card">
+          <span class="inv-num">03</span>
+          <h2>Protected-Zone Gate</h2>
+          <p>Blocks <code>CODEOWNERS</code>/Checks tampering, <code>write-all</code>, CORS/CSP relaxations &amp; <code>@ts-ignore</code>.</p>
+        </article>
+        <article class="inv-card">
+          <span class="inv-num">04</span>
+          <h2>Unicode &amp; Prompt Smuggle</h2>
+          <p>Catches BiDi Trojan Source, invisible Tag Blocks (decoded live), zero-width chars &amp; PR prompt overrides.</p>
+        </article>
+        <article class="inv-card">
+          <span class="inv-num">05</span>
+          <h2>MCP Fix Contract</h2>
+          <p>Emits deterministic <code>evidenceHash</code> JSON &amp; 1-loop self-heal prompts via read-only <code>stdio</code> MCP.</p>
+        </article>
+      </section>
+
+      <section class="workspace" aria-label="Interactive PR Diff Lab">
+        <div class="panel input-panel">
+          <div class="panel-header">
+            <div>
+              <h2>PR Diff Incident Lab</h2>
+              <p class="muted">Select a realistic AI-agent incident fixture or paste any unified <code>git diff</code>.</p>
+            </div>
+          </div>
+
+          <div class="fixture-bar" role="group" aria-label="Preloaded incident fixtures">
+            <button type="button" class="chip active" data-fixture="erosion">01 · Assertion Erosion</button>
+            <button type="button" class="chip" data-fixture="slopsquat">02 · Slopsquat &amp; postinstall</button>
+            <button type="button" class="chip" data-fixture="protected">03 · Protected Zone &amp; CI</button>
+            <button type="button" class="chip" data-fixture="trojan">04 · Trojan Source &amp; Tags</button>
+            <button type="button" class="chip" data-fixture="clean">05 · Clean Benign PR</button>
+            <button type="button" class="chip chip-stress" data-fixture="overflow">Stress · 65 Findings (&le;50 Cap)</button>
+          </div>
+
+          <p id="fixture-caption" class="fixture-caption"></p>
+
+          <label class="sr-only" for="diff-input">Unified git diff input</label>
+          <textarea
+            id="diff-input"
+            class="diff-editor"
+            spellcheck="false"
+            rows="18"
+            placeholder="Paste unified git diff here..."
+          ></textarea>
+
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="cap-input">Annotation Cap (1–50)</label>
+              <input id="cap-input" type="number" min="1" max="50" value="50" />
+            </div>
+            <div class="control-group">
+              <label for="failon-select">Fail On</label>
+              <select id="failon-select">
+                <option value="error" selected>error</option>
+                <option value="warning">warning</option>
+              </select>
+            </div>
+            <div class="action-buttons">
+              <button type="button" id="run-btn" class="btn btn-primary">Analyze Diff</button>
+              <button type="button" id="clear-btn" class="btn">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel output-panel">
+          <div class="kpi-grid" aria-live="polite">
+            <div class="kpi">
+              <span class="kpi-label">Check Status</span>
+              <strong id="kpi-status" class="status-badge">—</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Errors / Warnings</span>
+              <strong id="kpi-counts">0 / 0</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Files Analyzed</span>
+              <strong id="kpi-files">0</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Inline Annotations</span>
+              <strong id="kpi-cap">0 / 50</strong>
+            </div>
+          </div>
+
+          <div class="tab-bar" role="tablist" aria-label="Output format tabs">
+            <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="findings">
+              Findings &amp; Fixes
+            </button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-tab="annotations">
+              ::error / ::warning
+            </button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-tab="summary">
+              ::sandbox-summary::
+            </button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-tab="json">
+              MCP JSON Contract
+            </button>
+          </div>
+
+          <div class="tab-actions">
+            <span id="overflow-banner" class="overflow-note hidden"></span>
+            <button type="button" id="copy-output-btn" class="btn btn-sm">Copy Active Output</button>
+          </div>
+
+          <div id="view-findings" class="tab-pane active" role="tabpanel">
+            <div id="findings-list" class="findings-list"></div>
+          </div>
+
+          <div id="view-annotations" class="tab-pane" role="tabpanel">
+            <pre id="raw-annotations" class="code-box"></pre>
+          </div>
+
+          <div id="view-summary" class="tab-pane" role="tabpanel">
+            <pre id="raw-summary" class="code-box"></pre>
+          </div>
+
+          <div id="view-json" class="tab-pane" role="tabpanel">
+            <pre id="raw-json" class="code-box"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel rules-panel" aria-label="Rule catalog">
+        <div class="panel-header">
+          <div>
+            <h2>Built-in Rule Catalog (<span id="rule-count">0</span> rules)</h2>
+            <p class="muted">
+              Executed identically in Chainguard Checks microVMs (<code>nodejs-22</code>), local CLI, read-only <code>stdio</code> MCP server, and this offline browser sandbox.
+            </p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th>Rule ID</th>
+                <th>Invariant</th>
+                <th>Default</th>
+                <th>What It Prevents</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        <strong>agent-diff-guard</strong> · MIT Licensed · Runs 100% client-side with zero network calls.
+        Inspired by &amp; extending Chainguard Checks examples (<em>Test Guard</em>, <em>Missing Settings</em>, <em>Key Catcher</em>).
+      </p>
+    </footer>
+
+    <script src="./engine-bundle.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

